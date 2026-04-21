@@ -1,0 +1,904 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-width=1.0">
+    <title>Active Recall Mastery</title>
+    <link rel="stylesheet" href="css/styles.css">
+</head>
+<body>
+    <header>
+        <div class="header-content">
+            <h1>Active Recall</h1>
+            <nav>
+                <button id="nav-dashboard" class="nav-btn">Dashboard</button>
+            </nav>
+        </div>
+    </header>
+
+    <main id="app-container">
+        
+        <section id="dashboard-view" class="view active">
+            <div class="view-header">
+                <h2>Your Decks</h2>
+                <button id="btn-create-deck" class="primary-btn">+ Create Deck</button>
+            </div>
+            
+            <div id="deck-list" class="deck-grid">
+                </div>
+        </section>
+
+        <section id="creator-view" class="view hidden">
+            <div class="view-header">
+                <h2>Create a New Deck</h2>
+            </div>
+            
+            <div class="creator-form">
+                <input type="text" id="deck-title-input" class="large-input" placeholder="Enter Deck Title (e.g., Anatomy 101)" required>
+                
+                <div id="term-list">
+                    </div>
+                
+                <button id="btn-add-term" class="secondary-btn">+ Add Row</button>
+                
+                <div class="form-actions">
+                    <button id="btn-cancel-create" class="danger-btn">Cancel</button>
+                    <button id="btn-save-deck" class="primary-btn">Save Deck</button>
+                </div>
+            </div>
+        </section>
+
+        <section id="learn-view" class="view hidden">
+            <div class="learn-header">
+                <h2 id="learn-deck-title">Deck Title</h2>
+                <div class="progress-container">
+                    <div id="progress-bar"></div>
+                </div>
+                <p id="progress-stats">Mastery: <span id="mastered-count">0</span> / <span id="total-count">0</span></p>
+            </div>
+
+            <div id="active-question-ui">
+                <div id="flashcard-container" class="card">
+                    <h3 id="question-text">Definition will appear here...</h3>
+                </div>
+
+                <div id="multiple-choice-container" class="options-grid">
+                    </div>
+
+                <div id="feedback-container" class="feedback-box hidden">
+                    <h4 id="feedback-title"></h4>
+                    <p id="feedback-correct-answer"></p>
+                    <button id="btn-next-question" class="primary-btn">Continue</button>
+                </div>
+            </div>
+
+            <div id="session-complete-ui" class="hidden text-center">
+                <h3>Session Complete!</h3>
+                <p>You have reviewed all scheduled items for now.</p>
+                <button id="btn-finish-learn" class="primary-btn mt-4">Return to Dashboard</button>
+            </div>
+        </section>
+
+    </main>
+
+    <script src="js/mockData.js"></script>
+    <script src="js/app.js"></script>
+    <script src="js/learn.js"></script>
+</body>
+</html>
+
+
+
+
+
+
+/* =========================
+   BASE & RESET
+========================== */
+:root {
+    --primary-color: #4255ff;
+    --primary-hover: #323ee8;
+    --secondary-color: #f6f7fb;
+    --text-dark: #333333;
+    --text-light: #666666;
+    --bg-color: #f0f2f5;
+    --white: #ffffff;
+    --danger: #ff4d4f;
+    --success: #23b26d;
+    --border-color: #e2e8f0;
+    --border-radius: 8px;
+    --transition: all 0.2s ease-in-out;
+}
+
+* {
+    margin: 0;
+    padding: 0;
+    box-sizing: border-box;
+    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+}
+
+body {
+    background-color: var(--bg-color);
+    color: var(--text-dark);
+    line-height: 1.6;
+}
+
+/* =========================
+   TYPOGRAPHY & HEADER
+========================== */
+header {
+    background-color: var(--white);
+    box-shadow: 0 2px 4px rgba(0,0,0,0.05);
+    padding: 1rem 0;
+    margin-bottom: 2rem;
+}
+
+.header-content {
+    max-width: 1000px;
+    margin: 0 auto;
+    padding: 0 1rem;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+}
+
+h1 {
+    font-size: 1.5rem;
+    color: var(--primary-color);
+}
+
+main {
+    max-width: 1000px;
+    margin: 0 auto;
+    padding: 0 1rem 3rem 1rem;
+}
+
+/* =========================
+   UTILITIES
+========================== */
+.hidden {
+    display: none !important;
+}
+
+.text-center {
+    text-align: center;
+}
+
+.mt-4 {
+    margin-top: 1.5rem;
+}
+
+/* =========================
+   BUTTONS
+========================== */
+button {
+    cursor: pointer;
+    border: none;
+    border-radius: var(--border-radius);
+    font-weight: 600;
+    font-size: 1rem;
+    padding: 0.75rem 1.5rem;
+    transition: var(--transition);
+}
+
+.primary-btn {
+    background-color: var(--primary-color);
+    color: var(--white);
+}
+
+.primary-btn:hover {
+    background-color: var(--primary-hover);
+}
+
+.secondary-btn {
+    background-color: var(--secondary-color);
+    color: var(--text-dark);
+    border: 1px solid var(--border-color);
+}
+
+.secondary-btn:hover {
+    background-color: #e2e8f0;
+}
+
+.danger-btn {
+    background-color: transparent;
+    color: var(--danger);
+}
+
+.danger-btn:hover {
+    background-color: #ffe5e5;
+}
+
+.nav-btn {
+    background: transparent;
+    color: var(--text-dark);
+    padding: 0.5rem 1rem;
+}
+
+.nav-btn:hover {
+    color: var(--primary-color);
+}
+
+/* =========================
+   DASHBOARD VIEW
+========================== */
+.view-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-bottom: 1.5rem;
+}
+
+.deck-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(280px, 1fr));
+    gap: 1.5rem;
+}
+
+.deck-card {
+    background: var(--white);
+    padding: 1.5rem;
+    border-radius: var(--border-radius);
+    box-shadow: 0 2px 8px rgba(0,0,0,0.05);
+    border: 2px solid transparent;
+    transition: var(--transition);
+    cursor: pointer;
+}
+
+.deck-card:hover {
+    border-color: var(--primary-color);
+    transform: translateY(-2px);
+}
+
+.deck-card h3 {
+    margin-bottom: 0.5rem;
+}
+
+.deck-card p {
+    color: var(--text-light);
+    font-size: 0.9rem;
+}
+
+/* =========================
+   DECK CREATOR VIEW
+========================== */
+.creator-form {
+    background: var(--white);
+    padding: 2rem;
+    border-radius: var(--border-radius);
+    box-shadow: 0 2px 8px rgba(0,0,0,0.05);
+}
+
+.large-input {
+    width: 100%;
+    font-size: 1.2rem;
+    padding: 1rem;
+    margin-bottom: 2rem;
+    border: 1px solid var(--border-color);
+    border-radius: var(--border-radius);
+    font-weight: bold;
+}
+
+.term-row {
+    display: grid;
+    grid-template-columns: 1fr 1fr auto;
+    gap: 1rem;
+    margin-bottom: 1rem;
+    align-items: center;
+    background: var(--bg-color);
+    padding: 1rem;
+    border-radius: var(--border-radius);
+}
+
+.term-row input {
+    width: 100%;
+    padding: 0.75rem;
+    border: 1px solid var(--border-color);
+    border-radius: 4px;
+    font-size: 1rem;
+}
+
+.btn-remove-row {
+    background: transparent;
+    color: var(--danger);
+    padding: 0.5rem;
+}
+
+.form-actions {
+    display: flex;
+    justify-content: flex-end;
+    gap: 1rem;
+    margin-top: 2rem;
+    padding-top: 1.5rem;
+    border-top: 1px solid var(--border-color);
+}
+
+/* =========================
+   LEARN MODE VIEW
+========================== */
+.learn-header {
+    background: var(--white);
+    padding: 1.5rem;
+    border-radius: var(--border-radius);
+    margin-bottom: 2rem;
+    box-shadow: 0 2px 8px rgba(0,0,0,0.05);
+}
+
+.progress-container {
+    width: 100%;
+    height: 8px;
+    background: var(--bg-color);
+    border-radius: 4px;
+    margin: 1rem 0 0.5rem 0;
+    overflow: hidden;
+}
+
+#progress-bar {
+    height: 100%;
+    background: var(--primary-color);
+    width: 0%;
+    transition: width 0.3s ease;
+}
+
+#progress-stats {
+    font-size: 0.85rem;
+    color: var(--text-light);
+    text-align: right;
+}
+
+.card {
+    background: var(--white);
+    padding: 4rem 2rem;
+    text-align: center;
+    border-radius: var(--border-radius);
+    box-shadow: 0 4px 12px rgba(0,0,0,0.05);
+    margin-bottom: 2rem;
+    font-size: 1.5rem;
+}
+
+.options-grid {
+    display: grid;
+    grid-template-columns: 1fr;
+    gap: 1rem;
+    margin-bottom: 2rem;
+}
+
+.option-btn {
+    background: var(--white);
+    color: var(--text-dark);
+    border: 2px solid var(--border-color);
+    text-align: left;
+    padding: 1.25rem;
+    font-size: 1.1rem;
+}
+
+.option-btn:hover {
+    background: var(--secondary-color);
+    border-color: var(--primary-color);
+}
+
+.option-btn.correct {
+    background: #e6f7ec;
+    border-color: var(--success);
+    color: var(--success);
+}
+
+.option-btn.incorrect {
+    background: #ffe5e5;
+    border-color: var(--danger);
+    color: var(--danger);
+}
+
+.option-btn:disabled {
+    cursor: not-allowed;
+    opacity: 0.7;
+}
+
+.feedback-box {
+    background: var(--white);
+    padding: 1.5rem;
+    border-radius: var(--border-radius);
+    box-shadow: 0 4px 12px rgba(0,0,0,0.1);
+    text-align: center;
+    margin-top: 1rem;
+}
+
+.feedback-box h4 {
+    margin-bottom: 0.5rem;
+    font-size: 1.2rem;
+}
+
+.feedback-box.correct h4 { color: var(--success); }
+.feedback-box.incorrect h4 { color: var(--danger); }
+
+#feedback-correct-answer {
+    margin-bottom: 1.5rem;
+    font-size: 1.1rem;
+    font-weight: 500;
+}
+
+/* =========================
+   RESPONSIVE DESIGN
+========================== */
+@media (min-width: 768px) {
+    .options-grid {
+        grid-template-columns: 1fr 1fr;
+    }
+}
+
+@media (max-width: 600px) {
+    .term-row {
+        grid-template-columns: 1fr;
+        gap: 0.5rem;
+    }
+    
+    .btn-remove-row {
+        text-align: right;
+    }
+}
+
+
+// js/mockData.js
+
+const baseMedicalTerms = [
+    { term: "a-, an-", definition: "without, lack of" },
+    { term: "ab-", definition: "away from" },
+    { term: "ad-", definition: "toward, near to" },
+    { term: "aden/o", definition: "gland" },
+    { term: "angi/o", definition: "vessel" },
+    { term: "arthr/o", definition: "joint" },
+    { term: "brady-", definition: "slow" },
+    { term: "cardi/o", definition: "heart" },
+    { term: "cephal/o", definition: "head" },
+    { term: "cholecyst/o", definition: "gallbladder" },
+    { term: "chondr/o", definition: "cartilage" },
+    { term: "cost/o", definition: "rib" },
+    { term: "crani/o", definition: "skull" },
+    { term: "cyan/o", definition: "blue" },
+    { term: "cyst/o", definition: "bladder, sac" },
+    { term: "cyt/o", definition: "cell" },
+    { term: "derm/o, dermat/o", definition: "skin" },
+    { term: "dys-", definition: "difficult, painful, abnormal" },
+    { term: "ecto-", definition: "outside" },
+    { term: "-ectomy", definition: "surgical removal" },
+    { term: "-emia", definition: "blood condition" },
+    { term: "encephal/o", definition: "brain" },
+    { term: "endo-", definition: "within, inner" },
+    { term: "enter/o", definition: "intestine (usually small)" },
+    { term: "epi-", definition: "upon, over" },
+    { term: "erythr/o", definition: "red" },
+    { term: "gastr/o", definition: "stomach" },
+    { term: "-genic", definition: "producing, originating" },
+    { term: "gloss/o", definition: "tongue" },
+    { term: "glyc/o", definition: "sugar, sweet" },
+    { term: "hem/o, hemat/o", definition: "blood" },
+    { term: "hepat/o", definition: "liver" },
+    { term: "hyper-", definition: "above, excessive" },
+    { term: "hypo-", definition: "below, deficient" },
+    { term: "hyster/o", definition: "uterus" },
+    { term: "-ia", definition: "condition" },
+    { term: "inter-", definition: "between" },
+    { term: "intra-", definition: "within" },
+    { term: "-itis", definition: "inflammation" },
+    { term: "lapar/o", definition: "abdomen" },
+    { term: "leuk/o", definition: "white" },
+    { term: "lip/o", definition: "fat" },
+    { term: "-logy", definition: "study of" },
+    { term: "-lysis", definition: "breakdown, destruction" },
+    { term: "macro-", definition: "large" },
+    { term: "megal/o, -megaly", definition: "enlargement" },
+    { term: "melan/o", definition: "black" },
+    { term: "mening/o", definition: "meninges (membranes)" },
+    { term: "micro-", definition: "small" },
+    { term: "my/o", definition: "muscle" },
+    { term: "myc/o", definition: "fungus" },
+    { term: "myel/o", definition: "spinal cord, bone marrow" },
+    { term: "necr/o", definition: "death" },
+    { term: "nephr/o", definition: "kidney" },
+    { term: "neur/o", definition: "nerve" },
+    { term: "olig/o", definition: "scanty, few" },
+    { term: "-oma", definition: "tumor, mass" },
+    { term: "onc/o", definition: "tumor" },
+    { term: "ophthalm/o", definition: "eye" },
+    { term: "-osis", definition: "abnormal condition" },
+    { term: "oste/o", definition: "bone" },
+    { term: "ot/o", definition: "ear" },
+    { term: "-pathy", definition: "disease" },
+    { term: "peri-", definition: "surrounding, around" },
+    { term: "phag/o", definition: "eat, swallow" },
+    { term: "phleb/o", definition: "vein" },
+    { term: "-plasty", definition: "surgical repair" },
+    { term: "pneum/o", definition: "lung, air" },
+    { term: "poly-", definition: "many, much" },
+    { term: "pulmon/o", definition: "lung" },
+    { term: "py/o", definition: "pus" },
+    { term: "rhin/o", definition: "nose" },
+    { term: "-sclerosis", definition: "hardening" },
+    { term: "tachy-", definition: "fast" },
+    { term: "thromb/o", definition: "clot" }
+];
+
+// Generate exactly 300 items for stress-testing the algorithm
+const generateMockData = () => {
+    let expandedData = [...baseMedicalTerms];
+    let counter = 1;
+    while (expandedData.length < 300) {
+        baseMedicalTerms.forEach(item => {
+            if (expandedData.length < 300) {
+                expandedData.push({
+                    term: `${item.term} (Review ${counter})`,
+                    definition: `${item.definition} (Extended practice)`
+                });
+            }
+        });
+        counter++;
+    }
+    return expandedData;
+};
+
+const mockDeckData = generateMockData();
+
+// js/app.js
+
+// --- State Management ---
+let decks = [];
+
+// Initialize App
+function initApp() {
+    // Load from local storage
+    const savedDecks = localStorage.getItem('recall_decks');
+    
+    if (savedDecks) {
+        decks = JSON.parse(savedDecks);
+    } else {
+        // First time loading the app? Inject the 300 mock medical terms.
+        const initialDeck = {
+            id: Date.now().toString(),
+            title: "Medical Terminology (Roots/Prefixes/Suffixes)",
+            cards: mockDeckData.map(item => ({
+                id: Math.random().toString(36).substr(2, 9),
+                term: item.term,
+                definition: item.definition,
+                status: 'new' // 'new', 'learning', 'familiar', 'mastered'
+            }))
+        };
+        decks.push(initialDeck);
+        saveToLocalStorage();
+    }
+    
+    renderDashboard();
+}
+
+function saveToLocalStorage() {
+    localStorage.setItem('recall_decks', JSON.stringify(decks));
+}
+
+// --- View Navigation ---
+const views = {
+    dashboard: document.getElementById('dashboard-view'),
+    creator: document.getElementById('creator-view'),
+    learn: document.getElementById('learn-view')
+};
+
+function switchView(viewName) {
+    // Hide all views
+    Object.values(views).forEach(view => view.classList.add('hidden'));
+    Object.values(views).forEach(view => view.classList.remove('active'));
+    
+    // Show requested view
+    views[viewName].classList.remove('hidden');
+    views[viewName].classList.add('active');
+
+    if (viewName === 'dashboard') {
+        renderDashboard();
+    }
+}
+
+// Event Listeners for Navigation
+document.getElementById('nav-dashboard').addEventListener('click', () => switchView('dashboard'));
+document.getElementById('btn-create-deck').addEventListener('click', () => {
+    resetCreatorForm();
+    switchView('creator');
+});
+
+// --- Dashboard Logic ---
+function renderDashboard() {
+    const deckList = document.getElementById('deck-list');
+    deckList.innerHTML = ''; // Clear current
+    
+    if (decks.length === 0) {
+        deckList.innerHTML = '<p>No decks found. Create one to get started!</p>';
+        return;
+    }
+    
+    decks.forEach(deck => {
+        const masteredCount = deck.cards.filter(c => c.status === 'mastered').length;
+        
+        const cardElement = document.createElement('div');
+        cardElement.className = 'deck-card';
+        cardElement.innerHTML = `
+            <h3>${deck.title}</h3>
+            <p>${deck.cards.length} Terms</p>
+            <p>Mastery: ${masteredCount} / ${deck.cards.length}</p>
+            <button class="primary-btn mt-4 start-learn-btn" data-id="${deck.id}">Study</button>
+        `;
+        deckList.appendChild(cardElement);
+    });
+
+    // Attach event listeners to study buttons
+    document.querySelectorAll('.start-learn-btn').forEach(btn => {
+        btn.addEventListener('click', (e) => {
+            const deckId = e.target.getAttribute('data-id');
+            // startLearnSession is a function we will build in step 4 (learn.js)
+            if (typeof startLearnSession === 'function') {
+                startLearnSession(deckId);
+                switchView('learn');
+            }
+        });
+    });
+}
+
+// --- Deck Creator Logic ---
+const termList = document.getElementById('term-list');
+
+function resetCreatorForm() {
+    document.getElementById('deck-title-input').value = '';
+    termList.innerHTML = '';
+    // Add 3 empty rows by default
+    for(let i = 0; i < 3; i++) addTermRow();
+}
+
+function addTermRow() {
+    const row = document.createElement('div');
+    row.className = 'term-row';
+    row.innerHTML = `
+        <input type="text" class="term-input" placeholder="Term (e.g., tachy-)" required>
+        <input type="text" class="def-input" placeholder="Definition (e.g., fast)" required>
+        <button class="btn-remove-row" type="button">X</button>
+    `;
+    
+    row.querySelector('.btn-remove-row').addEventListener('click', () => {
+        row.remove();
+    });
+    
+    termList.appendChild(row);
+}
+
+document.getElementById('btn-add-term').addEventListener('click', addTermRow);
+
+document.getElementById('btn-cancel-create').addEventListener('click', () => {
+    switchView('dashboard');
+});
+
+document.getElementById('btn-save-deck').addEventListener('click', () => {
+    const title = document.getElementById('deck-title-input').value.trim();
+    if (!title) {
+        alert("Please enter a deck title.");
+        return;
+    }
+
+    const rows = document.querySelectorAll('.term-row');
+    const cards = [];
+    
+    rows.forEach(row => {
+        const term = row.querySelector('.term-input').value.trim();
+        const definition = row.querySelector('.def-input').value.trim();
+        
+        if (term && definition) {
+            cards.push({
+                id: Math.random().toString(36).substr(2, 9),
+                term: term,
+                definition: definition,
+                status: 'new'
+            });
+        }
+    });
+
+    if (cards.length === 0) {
+        alert("Please add at least one term and definition.");
+        return;
+    }
+
+    const newDeck = {
+        id: Date.now().toString(),
+        title: title,
+        cards: cards
+    };
+
+    decks.push(newDeck);
+    saveToLocalStorage();
+    switchView('dashboard');
+});
+
+// Boot up the app
+initApp();
+
+
+// js/learn.js
+
+// --- Learn Mode State ---
+let activeDeck = null;
+let studyQueue = [];
+let currentCard = null;
+
+// DOM Elements
+const learnDeckTitle = document.getElementById('learn-deck-title');
+const activeQuestionUi = document.getElementById('active-question-ui');
+const sessionCompleteUi = document.getElementById('session-complete-ui');
+const questionText = document.getElementById('question-text');
+const multipleChoiceContainer = document.getElementById('multiple-choice-container');
+const feedbackContainer = document.getElementById('feedback-container');
+const feedbackTitle = document.getElementById('feedback-title');
+const feedbackCorrectAnswer = document.getElementById('feedback-correct-answer');
+const btnNextQuestion = document.getElementById('btn-next-question');
+const btnFinishLearn = document.getElementById('btn-finish-learn');
+
+// --- Core Algorithm ---
+
+function startLearnSession(deckId) {
+    // Find the deck from the global 'decks' array (loaded in app.js)
+    activeDeck = decks.find(d => d.id === deckId);
+    if (!activeDeck) return;
+
+    learnDeckTitle.textContent = activeDeck.title;
+    
+    // Build the queue with cards that are NOT mastered yet
+    studyQueue = activeDeck.cards.filter(card => card.status !== 'mastered');
+    
+    // Shuffle the queue to randomize the starting order
+    studyQueue.sort(() => Math.random() - 0.5);
+
+    updateProgressUI();
+
+    if (studyQueue.length === 0) {
+        showSessionComplete();
+    } else {
+        activeQuestionUi.classList.remove('hidden');
+        sessionCompleteUi.classList.add('hidden');
+        feedbackContainer.classList.add('hidden');
+        loadNextQuestion();
+    }
+}
+
+function loadNextQuestion() {
+    if (studyQueue.length === 0) {
+        showSessionComplete();
+        return;
+    }
+
+    // Pull the first card from the queue
+    currentCard = studyQueue.shift();
+    
+    // Show definition as the prompt
+    questionText.textContent = currentCard.definition;
+    
+    // Generate multiple choice options
+    generateOptions(currentCard);
+}
+
+function generateOptions(targetCard) {
+    multipleChoiceContainer.innerHTML = '';
+    
+    // Start with the correct answer
+    const options = [targetCard.term];
+    
+    // Get all other terms in the deck to use as distractors
+    const otherCards = activeDeck.cards.filter(c => c.id !== targetCard.id);
+    
+    // Shuffle distractors and pick up to 3
+    otherCards.sort(() => Math.random() - 0.5);
+    for (let i = 0; i < Math.min(3, otherCards.length); i++) {
+        options.push(otherCards[i].term);
+    }
+    
+    // Shuffle the final options so the correct answer isn't always first
+    options.sort(() => Math.random() - 0.5);
+    
+    // Render the buttons
+    options.forEach(optionText => {
+        const btn = document.createElement('button');
+        btn.className = 'option-btn';
+        btn.textContent = optionText;
+        btn.addEventListener('click', () => handleAnswer(optionText, btn));
+        multipleChoiceContainer.appendChild(btn);
+    });
+}
+
+function handleAnswer(selectedTerm, clickedBtn) {
+    // Disable all buttons to prevent double-clicking
+    const allBtns = document.querySelectorAll('.option-btn');
+    allBtns.forEach(b => b.disabled = true);
+    
+    const isCorrect = (selectedTerm === currentCard.term);
+    
+    if (isCorrect) {
+        clickedBtn.classList.add('correct');
+        upgradeCardStatus(currentCard);
+        
+        // If it's still not mastered, put it at the back of the queue to see it again later
+        if (currentCard.status !== 'mastered') {
+            studyQueue.push(currentCard);
+        }
+        
+        // Save state and auto-advance after a short delay
+        saveToLocalStorage();
+        updateProgressUI();
+        
+        setTimeout(() => {
+            loadNextQuestion();
+        }, 800);
+        
+    } else {
+        clickedBtn.classList.add('incorrect');
+        
+        // Highlight the correct answer for the user
+        allBtns.forEach(b => {
+            if (b.textContent === currentCard.term) {
+                b.classList.add('correct');
+            }
+        });
+        
+        downgradeCardStatus(currentCard);
+        
+        // Algorithm magic: Insert the failed card 2 to 3 spots down the queue 
+        // so the user is forced to recall it while it is still fresh in short-term memory.
+        const insertIndex = Math.min(studyQueue.length, Math.floor(Math.random() * 2) + 2);
+        studyQueue.splice(insertIndex, 0, currentCard);
+        
+        saveToLocalStorage();
+        updateProgressUI();
+        showFeedback();
+    }
+}
+
+// --- Status Management ---
+
+function upgradeCardStatus(card) {
+    if (card.status === 'new' || card.status === 'learning') {
+        card.status = 'familiar';
+    } else if (card.status === 'familiar') {
+        card.status = 'mastered';
+    }
+}
+
+function downgradeCardStatus(card) {
+    // If you get it wrong, it goes straight back into the learning pile
+    card.status = 'learning';
+}
+
+// --- UI Updates ---
+
+function showFeedback() {
+    feedbackContainer.classList.remove('hidden');
+    feedbackContainer.className = 'feedback-box incorrect';
+    feedbackTitle.textContent = "Keep Practicing";
+    feedbackCorrectAnswer.textContent = `Correct answer: ${currentCard.term}`;
+}
+
+btnNextQuestion.addEventListener('click', () => {
+    feedbackContainer.classList.add('hidden');
+    loadNextQuestion();
+});
+
+function updateProgressUI() {
+    const total = activeDeck.cards.length;
+    const mastered = activeDeck.cards.filter(c => c.status === 'mastered').length;
+    
+    document.getElementById('total-count').textContent = total;
+    document.getElementById('mastered-count').textContent = mastered;
+    
+    const percentage = (mastered / total) * 100;
+    document.getElementById('progress-bar').style.width = `${percentage}%`;
+}
+
+function showSessionComplete() {
+    activeQuestionUi.classList.add('hidden');
+    sessionCompleteUi.classList.remove('hidden');
+}
+
+btnFinishLearn.addEventListener('click', () => {
+    // switchView is globally available from app.js
+    switchView('dashboard');
+});
+
+
